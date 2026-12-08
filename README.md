@@ -1,7 +1,5 @@
 # thetrybe
 
-**Open-Source Robotics · Continual Learning / AGI Research · Computational Modeling & Archives**
-
 I build verifiable hardware and software systems, explore backpropagation-free continual learning architectures, test historical models through quantitative simulation, and help digitize endangered primary sources—bridging engineering rigor with critical humanities inquiry.
 
 ---
