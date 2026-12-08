@@ -26,8 +26,8 @@ BAR_H = 8
 VIEW_W = PAD_X * 2 + GRID_W  # 884 px
 VIEW_H = BAR_Y + BAR_H + 20  # 176 px
 
-DURATION_SEC = 16.0
-ACTIVE_PCT = 64.0
+DURATION_SEC = 18.0
+ACTIVE_PCT = 66.0
 HOLD_PCT = 94.0
 RESET_PCT = 98.8
 
@@ -78,9 +78,19 @@ FONT_5X5: dict[str, list[str]] = {
 
 WORD = "THETRYBE"
 
+# Explicit natural human stroke order (dc, dr) within each 5x5 glyph
+STROKE_ORDER_5X5: dict[str, list[tuple[int, int]]] = {
+    "T": [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (2, 1), (2, 2), (2, 3), (2, 4)],
+    "H": [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (2, 2), (3, 2), (4, 0), (4, 1), (4, 2), (4, 3), (4, 4)],
+    "E": [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (0, 1), (0, 2), (1, 2), (2, 2), (3, 2), (0, 3), (0, 4), (1, 4), (2, 4), (3, 4), (4, 4)],
+    "R": [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (1, 0), (2, 0), (3, 0), (4, 1), (3, 2), (2, 2), (1, 2), (3, 3), (4, 4)],
+    "Y": [(0, 0), (1, 1), (4, 0), (3, 1), (2, 2), (2, 3), (2, 4)],
+    "B": [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (1, 0), (2, 0), (3, 0), (4, 1), (3, 2), (2, 2), (1, 2), (4, 3), (3, 4), (2, 4), (1, 4)],
+}
+
 
 def build_letter_cells() -> tuple[list[list[tuple[int, int]]], set[tuple[int, int]]]:
-    """Return ordered per-letter cell lists and the full target cell set."""
+    """Return ordered per-letter stroke sequences and the full target cell set."""
     letters: list[list[tuple[int, int]]] = []
     all_cells: set[tuple[int, int]] = set()
     col_offset = 3  # cols 3..49 across 0..52 -> symmetric 3-col margins
@@ -88,14 +98,20 @@ def build_letter_cells() -> tuple[list[list[tuple[int, int]]], set[tuple[int, in
 
     for idx, ch in enumerate(WORD):
         bitmap = FONT_5X5[ch]
-        cells: list[tuple[int, int]] = []
-        for r, row_str in enumerate(bitmap):
-            for c, val in enumerate(row_str):
-                if val == "#":
-                    pt = (col_offset + c, row_offset + r)
-                    assert 0 <= pt[0] < COLS and 0 <= pt[1] < ROWS, f"Out of bounds: {pt}"
-                    cells.append(pt)
-                    all_cells.add(pt)
+        expected_set = {
+            (c, r)
+            for r, row_str in enumerate(bitmap)
+            for c, val in enumerate(row_str)
+            if val == "#"
+        }
+        strokes = STROKE_ORDER_5X5[ch]
+        assert len(strokes) == len(set(strokes)), f"Duplicate stroke in {ch}"
+        assert set(strokes) == expected_set, f"Stroke mismatch in {ch}"
+
+        cells = [(col_offset + dc, row_offset + dr) for dc, dr in strokes]
+        for pt in cells:
+            assert 0 <= pt[0] < COLS and 0 <= pt[1] < ROWS, f"Out of bounds: {pt}"
+            all_cells.add(pt)
         letters.append(cells)
         col_offset += 5 + (1 if idx < len(WORD) - 1 else 0)
 
@@ -105,14 +121,15 @@ def build_letter_cells() -> tuple[list[list[tuple[int, int]]], set[tuple[int, in
 
 def bfs_path(
     start: tuple[int, int],
-    goals: set[tuple[int, int]],
+    goal: tuple[int, int],
+    forbidden: set[tuple[int, int]],
     preferred: set[tuple[int, int]],
 ) -> list[tuple[int, int]]:
-    """Find shortest 4-connected path from start to nearest cell in goals.
+    """Find shortest 4-connected path from start to goal avoiding forbidden cells.
 
-    Prefers stepping through `preferred` cells when distances tie.
+    Prefers stepping through `preferred` cells (e.g. already-lit strokes) on ties.
     """
-    if start in goals:
+    if start == goal:
         return [start]
 
     queue: deque[tuple[int, int]] = deque([start])
@@ -126,44 +143,46 @@ def bfs_path(
         for nx, ny in neighbors:
             if not (0 <= nx < COLS and 0 <= ny < ROWS):
                 continue
-            if (nx, ny) in parent:
+            nxt = (nx, ny)
+            if nxt in parent or nxt in forbidden:
                 continue
-            parent[(nx, ny)] = cur
-            if (nx, ny) in goals:
+            parent[nxt] = cur
+            if nxt == goal:
                 rev: list[tuple[int, int]] = []
-                node: tuple[int, int] | None = (nx, ny)
+                node: tuple[int, int] | None = nxt
                 while node is not None:
                     rev.append(node)
                     node = parent[node]
                 rev.reverse()
                 return rev
-            queue.append((nx, ny))
+            queue.append(nxt)
 
-    raise RuntimeError(f"No path found from {start} to {goals}")
+    raise RuntimeError(f"No path found from {start} to {goal}")
 
 
 def build_snake_path(
     letters: list[list[tuple[int, int]]], all_cells: set[tuple[int, int]]
 ) -> tuple[list[tuple[int, int]], dict[tuple[int, int], int]]:
-    """Build a 4-connected path visiting every target cell left-to-right."""
+    """Build a 4-connected path visiting every target cell in exact handwriting order."""
     cur = (0, 1)
     path: list[tuple[int, int]] = [cur]
     hit_step: dict[tuple[int, int], int] = {}
 
-    if cur in all_cells:
-        hit_step[cur] = 0
+    expected_sequence = [pt for letter_cells in letters for pt in letter_cells]
+    unvisited = set(expected_sequence)
+    visited_lit: set[tuple[int, int]] = set()
 
-    for letter_cells in letters:
-        remaining = set(letter_cells) - set(hit_step.keys())
-        while remaining:
-            seg = bfs_path(cur, remaining, preferred=remaining)
-            for pt in seg[1:]:
-                path.append(pt)
-                step_idx = len(path) - 1
-                if pt in all_cells and pt not in hit_step:
-                    hit_step[pt] = step_idx
-                    remaining.discard(pt)
-                cur = pt
+    for goal in expected_sequence:
+        forbidden = unvisited - {goal}
+        seg = bfs_path(cur, goal, forbidden=forbidden, preferred=visited_lit)
+        for pt in seg[1:]:
+            path.append(pt)
+            step_idx = len(path) - 1
+            if pt == goal and pt not in hit_step:
+                hit_step[pt] = step_idx
+                unvisited.discard(pt)
+                visited_lit.add(pt)
+            cur = pt
 
     # Walk cleanly off the right edge so head + 4 tail segments exit clipPath
     exit_y = cur[1]
@@ -177,6 +196,8 @@ def build_snake_path(
         dy = abs(path[i + 1][1] - path[i][1])
         assert dx + dy == 1, f"Non-adjacent step at {i}: {path[i]} -> {path[i+1]}"
 
+    ordered_hits = sorted(hit_step.keys(), key=lambda p: hit_step[p])
+    assert ordered_hits == expected_sequence, "Visit order does not match handwriting order!"
     assert set(hit_step.keys()) == all_cells, "Not all target cells were visited!"
     return path, hit_step
 
