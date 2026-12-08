@@ -1,8 +1,8 @@
 # thetrybe
 
-**Open-Source Robotics · Computational Modeling · Archival Preservation**
+**Open-Source Robotics · Continual Learning / AGI Research · Computational Modeling & Archives**
 
-I build verifiable hardware and software systems, test historical models through quantitative simulation, and help digitize endangered primary sources—bridging engineering rigor with critical humanities inquiry.
+I build verifiable hardware and software systems, explore backpropagation-free continual learning architectures, test historical models through quantitative simulation, and help digitize endangered primary sources—bridging engineering rigor with critical humanities inquiry.
 
 ---
 
@@ -13,12 +13,15 @@ Open-source 6-DOF 3D-printed desktop robot arm built from pure Python Code-CAD (
 
 - [Live Docs & 3D X-Ray Inspector](https://thetrybe-bit.github.io/mk6-robot-arm/) · [v3.3.0 Release](https://github.com/thetrybe-bit/mk6-robot-arm/releases) · [Source](https://github.com/thetrybe-bit/mk6-robot-arm)
 
-### 2. [`road-to-revolution`](https://github.com/thetrybe-bit/road-to-revolution) — Making History Playable
+### 2. Continual Learning & Bio-Inspired AGI Research *(Ongoing)*
+Independent research exploring whether a compact, genome-encoded agent can learn continually in real time without backpropagation—combining sparse directed recurrent graphs, local three-factor synaptic plasticity, and 3D flow-field spatial routing for self-organizing memory and adaptation.
+
+### 3. [`road-to-revolution`](https://github.com/thetrybe-bit/road-to-revolution) — Making History Playable
 137-card asymmetric American Revolution tabletop game paired with 10,000 Monte Carlo Python balance simulations (diagnosing a 76.68% initial General-faction win rate) and a critical reflection on *lossy compression* when turning historical complexity into game rules.
 
 - [Live Portfolio](https://thetrybe-bit.github.io/road-to-revolution/) · [Repository](https://github.com/thetrybe-bit/road-to-revolution)
 
-### 3. [`preserving-fragments`](https://github.com/thetrybe-bit/preserving-fragments) — Collect: Preserving Fragments
+### 4. [`preserving-fragments`](https://github.com/thetrybe-bit/preserving-fragments) — Collect: Preserving Fragments
 Archival digitization of 105 threatened Soviet-era texts (60.5 GB of high-resolution scans uploaded via SFTP to open-access repositories) from a war-damaged Ukrainian library through the Living Archive initiative, alongside editorial oral-history research.
 
 - [Live Portfolio](https://thetrybe-bit.github.io/preserving-fragments/) · [Repository](https://github.com/thetrybe-bit/preserving-fragments)
@@ -30,4 +33,5 @@ Archival digitization of 105 threatened Soviet-era texts (60.5 GB of high-resolu
 | Domain | Focus Areas & Tools |
 | :--- | :--- |
 | **Robotics & Code-CAD** | Python, `manifold3d`, FastAPI, WebGL2, 6-DOF Inverse Kinematics, Feetech ST-3215 |
+| **Continual Learning / AGI** | PyTorch, CUDA/NVRTC, Evolutionary Search, Local Plasticity, Sparse Recurrent Dynamics |
 | **Modeling & Humanities** | Monte Carlo Simulation, Tabletop Systems Design, Archival Digitization, Oral History |
