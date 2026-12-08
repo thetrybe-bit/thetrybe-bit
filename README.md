@@ -1,4 +1,4 @@
-# Jinheng Wu
+# thetrybe
 
 **Open-Source Robotics · Computational Modeling · Archival Preservation**
 
