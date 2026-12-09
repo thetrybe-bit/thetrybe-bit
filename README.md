@@ -19,8 +19,10 @@ Open-source 6-DOF 3D-printed desktop robot arm built from pure Python Code-CAD (
 
 - [Live Docs & 3D X-Ray Inspector](https://thetrybe-bit.github.io/mk6-robot-arm/) · [v3.3.0 Release](https://github.com/thetrybe-bit/mk6-robot-arm/releases) · [Source](https://github.com/thetrybe-bit/mk6-robot-arm)
 
-### 2. Continual Learning & Bio-Inspired AGI Research *(Ongoing)*
-Independent research exploring whether a compact, genome-encoded agent can learn continually in real time without backpropagation—combining sparse directed recurrent graphs, local three-factor synaptic plasticity, and 3D flow-field spatial routing for self-organizing memory and adaptation.
+### 2. [`Artificial-General-Intelligence`](https://github.com/1111234567/Artificial-General-Intelligence) — Continual Learning & Bio-Inspired AGI *(Ongoing)*
+Research exploring whether a compact, genome-encoded agent can learn continually in real time without backpropagation—combining sparse directed recurrent graphs, local three-factor synaptic plasticity, and 3D flow-field spatial routing for self-organizing memory and adaptation.
+
+- [Repository](https://github.com/1111234567/Artificial-General-Intelligence) · [Design Doc](https://github.com/1111234567/Artificial-General-Intelligence/blob/main/docs/design.md) · [Experiments Index](https://github.com/1111234567/Artificial-General-Intelligence/blob/main/docs/experiments.md)
 
 ### 3. [`road-to-revolution`](https://github.com/thetrybe-bit/road-to-revolution) — Making History Playable
 137-card asymmetric American Revolution tabletop game paired with 10,000 Monte Carlo Python balance simulations (diagnosing a 76.68% initial General-faction win rate) and a critical reflection on *lossy compression* when turning historical complexity into game rules.
